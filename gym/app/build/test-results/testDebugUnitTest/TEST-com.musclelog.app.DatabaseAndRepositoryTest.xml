@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.musclelog.app.DatabaseAndRepositoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T13:50:04" hostname="DESKTOP-H3830NV" time="4.754">
+  <properties/>
+  <testcase name="exercise validation allows group-level primary muscle and rejects duplicates" classname="com.musclelog.app.DatabaseAndRepositoryTest" time="3.642"/>
+  <testcase name="tapping quad vs legs filters subtree exercises accurately" classname="com.musclelog.app.DatabaseAndRepositoryTest" time="0.176"/>
+  <testcase name="mesh map codes all exist in seeded muscle table and all leaf muscles are reachable" classname="com.musclelog.app.DatabaseAndRepositoryTest" time="0.296"/>
+  <testcase name="database seeds 8 groups full 3-level tree and starter exercises idempotently" classname="com.musclelog.app.DatabaseAndRepositoryTest" time="0.135"/>
+  <testcase name="workout logging previous performance stale session close and json restore" classname="com.musclelog.app.DatabaseAndRepositoryTest" time="0.504"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

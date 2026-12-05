@@ -1,0 +1,1 @@
+-keep,allowobfuscation,allowshrinking class com.musclelog.app.ui.exercise.ExerciseEditorViewModel

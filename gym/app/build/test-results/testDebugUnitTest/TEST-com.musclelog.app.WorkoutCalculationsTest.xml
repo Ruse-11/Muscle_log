@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.musclelog.app.WorkoutCalculationsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T13:50:10" hostname="DESKTOP-H3830NV" time="0.004">
+  <properties/>
+  <testcase name="volume excludes warmup sets" classname="com.musclelog.app.WorkoutCalculationsTest" time="0.001"/>
+  <testcase name="validation bounds match specification" classname="com.musclelog.app.WorkoutCalculationsTest" time="0.001"/>
+  <testcase name="weight unit conversions round trip cleanly" classname="com.musclelog.app.WorkoutCalculationsTest" time="0.0"/>
+  <testcase name="pr calculation picks heaviest working weight and best session volume" classname="com.musclelog.app.WorkoutCalculationsTest" time="0.001"/>
+  <testcase name="epley 1rm handles single rep and multi rep" classname="com.musclelog.app.WorkoutCalculationsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

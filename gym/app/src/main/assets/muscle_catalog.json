@@ -1,0 +1,232 @@
+{
+ "ABDUCTORS": {
+  "meshes": 2,
+  "concepts": [
+   "Tensor fasciae latae"
+  ]
+ },
+ "ABS": {
+  "meshes": 6,
+  "concepts": [
+   "Pyramidalis muscle",
+   "Rectus abdominis muscle",
+   "Transversus abdominis muscle"
+  ]
+ },
+ "ADDUCTORS": {
+  "meshes": 12,
+  "concepts": [
+   "Adductor brevis",
+   "Adductor longus",
+   "Adductor magnus",
+   "Adductor minimus",
+   "Gracilis muscle",
+   "Pectineus muscle"
+  ]
+ },
+ "BICEPS": {
+  "meshes": 2,
+  "concepts": [
+   "Coracobrachialis muscle"
+  ]
+ },
+ "BICEPS_BRACHIALIS": {
+  "meshes": 2,
+  "concepts": [
+   "Brachialis muscle"
+  ]
+ },
+ "BICEPS_LONG": {
+  "meshes": 2,
+  "concepts": [
+   "Long head of biceps brachii"
+  ]
+ },
+ "BICEPS_SHORT": {
+  "meshes": 2,
+  "concepts": [
+   "Short head of biceps brachii"
+  ]
+ },
+ "CALVES": {
+  "meshes": 8,
+  "concepts": [
+   "Lateral head of gastrocnemius",
+   "Medial head of gastrocnemius",
+   "Plantaris muscle",
+   "Soleus muscle"
+  ]
+ },
+ "CHEST_LOWER": {
+  "meshes": 2,
+  "concepts": [
+   "Abdominal part of pectoralis major muscle"
+  ]
+ },
+ "CHEST_MID": {
+  "meshes": 2,
+  "concepts": [
+   "Sternocostal head of pectoralis major muscle"
+  ]
+ },
+ "CHEST_UPPER": {
+  "meshes": 2,
+  "concepts": [
+   "Clavicular head of pectoralis major muscle"
+  ]
+ },
+ "DELT_FRONT": {
+  "meshes": 2,
+  "concepts": [
+   "Clavicular part of deltoid muscle"
+  ]
+ },
+ "DELT_REAR": {
+  "meshes": 6,
+  "concepts": [
+   "Infraspinatus muscle",
+   "Scapular spinal part of deltoid muscle",
+   "Teres minor muscle"
+  ]
+ },
+ "DELT_SIDE": {
+  "meshes": 2,
+  "concepts": [
+   "Acromial part of deltoid muscle"
+  ]
+ },
+ "FOREARMS": {
+  "meshes": 46,
+  "concepts": [
+   "Abductor pollicis longus",
+   "Brachioradialis muscle",
+   "Deep head of pronator teres",
+   "Extensor carpi radialis brevis",
+   "Extensor carpi radialis longus",
+   "Extensor digiti minimi",
+   "Extensor digitorum",
+   "Extensor indicis",
+   "Extensor pollicis brevis",
+   "Extensor pollicis longus",
+   "Flexor carpi radialis",
+   "Flexor digitorum profundus",
+   "Flexor pollicis longus",
+   "Humeral head of extensor carpi ulnaris",
+   "Humeral head of flexor carpi ulnaris",
+   "Humero-ulnar head of flexor digitorum superficialis",
+   "Palmaris longus muscle",
+   "Pronator quadratus",
+   "Radial head of flexor digitorum superficialis",
+   "Superficial head of pronator teres",
+   "Supinator",
+   "Ulnar head of extensor carpi ulnaris",
+   "Ulnar head of flexor carpi ulnaris"
+  ]
+ },
+ "GLUTES": {
+  "meshes": 6,
+  "concepts": [
+   "Gluteus maximus muscle",
+   "Gluteus medius muscle",
+   "Gluteus minimus muscle"
+  ]
+ },
+ "HAMSTRINGS": {
+  "meshes": 8,
+  "concepts": [
+   "Long head of biceps femoris",
+   "Semimembranosus muscle",
+   "Semitendinosus muscle",
+   "Short head of biceps femoris"
+  ]
+ },
+ "LATS": {
+  "meshes": 4,
+  "concepts": [
+   "Latissimus dorsi muscle",
+   "Teres major muscle"
+  ]
+ },
+ "LOWER_BACK": {
+  "meshes": 12,
+  "concepts": [
+   "Iliocostalis lumborum muscle",
+   "Iliocostalis thoracis muscle",
+   "Longissimus thoracis muscle",
+   "Multifidus lumborum muscle",
+   "Quadratus lumborum muscle",
+   "Spinalis thoracis muscle"
+  ]
+ },
+ "OBLIQUES": {
+  "meshes": 4,
+  "concepts": [
+   "External abdominal oblique muscle",
+   "Internal abdominal oblique muscle"
+  ]
+ },
+ "QUADS_RECTUS_FEMORIS": {
+  "meshes": 2,
+  "concepts": [
+   "Rectus femoris muscle"
+  ]
+ },
+ "QUADS_VASTUS_INTERMEDIUS": {
+  "meshes": 2,
+  "concepts": [
+   "Vastus intermedius muscle"
+  ]
+ },
+ "QUADS_VASTUS_LATERALIS": {
+  "meshes": 2,
+  "concepts": [
+   "Vastus lateralis muscle"
+  ]
+ },
+ "QUADS_VASTUS_MEDIALIS": {
+  "meshes": 2,
+  "concepts": [
+   "Vastus medialis muscle"
+  ]
+ },
+ "RHOMBOIDS": {
+  "meshes": 4,
+  "concepts": [
+   "Rhomboid major muscle",
+   "Rhomboid minor muscle"
+  ]
+ },
+ "TRAPS": {
+  "meshes": 8,
+  "concepts": [
+   "Ascending part of trapezius muscle",
+   "Descending part of trapezius muscle",
+   "Levator scapulae",
+   "Transverse part of trapezius muscle"
+  ]
+ },
+ "TRICEPS": {
+  "meshes": 2,
+  "concepts": [
+   "Anconeus muscle"
+  ]
+ },
+ "TRICEPS_LATERAL": {
+  "meshes": 2,
+  "concepts": [
+   "Lateral head of triceps brachii"
+  ]
+ },
+ "TRICEPS_LONG": {
+  "meshes": 2,
+  "concepts": [
+   "Long head of triceps brachii"
+  ]
+ },
+ "TRICEPS_MEDIAL": {
+  "meshes": 2,
+  "concepts": [
+   "Medial head of triceps brachii"
+  ]
+ }
+}

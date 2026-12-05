@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.musclelog.app.SubtreeRollupAndMigrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T13:50:09" hostname="DESKTOP-H3830NV" time="0.856">
+  <properties/>
+  <testcase name="primary BICEPS_LONG and secondary BICEPS_SHORT counts once in BICEPS and excludes volume from Short Head" classname="com.musclelog.app.SubtreeRollupAndMigrationTest" time="0.139"/>
+  <testcase name="exercise in BICEPS_LONG rolls up to BICEPS and not BICEPS_SHORT" classname="com.musclelog.app.SubtreeRollupAndMigrationTest" time="0.119"/>
+  <testcase name="exercises in QUADS_VASTUS_LATERALIS and HAMSTRINGS both roll up to LEGS once" classname="com.musclelog.app.SubtreeRollupAndMigrationTest" time="0.146"/>
+  <testcase name="group level exercise shows in group list and not in child chips" classname="com.musclelog.app.SubtreeRollupAndMigrationTest" time="0.125"/>
+  <testcase name="group volume sums distinct subtree sets and excludes warmup sets" classname="com.musclelog.app.SubtreeRollupAndMigrationTest" time="0.127"/>
+  <testcase name="migration 1 to 2 preserves logged sets remaps ARMS to BICEPS and builds tree paths" classname="com.musclelog.app.SubtreeRollupAndMigrationTest" time="0.199"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

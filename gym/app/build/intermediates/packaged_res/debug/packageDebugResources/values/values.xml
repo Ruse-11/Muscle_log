@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MuscleLog</string>
+    <string name="rest_timer_channel_desc">Shows active workout rest timer countdown</string>
+    <string name="rest_timer_channel_name">Rest Timer</string>
+    <style name="Theme.MuscleLog" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
