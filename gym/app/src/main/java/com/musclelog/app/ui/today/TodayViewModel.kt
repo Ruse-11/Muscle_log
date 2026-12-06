@@ -2,7 +2,10 @@ package com.musclelog.app.ui.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.musclelog.app.data.prefs.ActiveDay
 import com.musclelog.app.data.prefs.SettingsRepository
+import com.musclelog.app.data.prefs.Split
+import com.musclelog.app.data.prefs.SplitRepository
 import com.musclelog.app.data.repository.ExerciseRepository
 import com.musclelog.app.data.repository.MuscleRepository
 import com.musclelog.app.data.repository.WorkoutRepository
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -26,11 +30,12 @@ import javax.inject.Inject
 data class TodayUiState(
     val openSession: WorkoutSession? = null,
     val lastCompletedSession: WorkoutSession? = null,
-    val allExercises: List<Exercise> = emptyList(),
-    val muscleGroups: List<Muscle> = emptyList(),
-    val pickerSearch: String = "",
-    val pickerGroupId: Long? = null,
-    val showExercisePicker: Boolean = false,
+    val splits: List<Split> = emptyList(),
+    /** The split whose days are being shown (null = showing the list of splits). */
+    val selectedSplit: Split? = null,
+    val exercisesById: Map<Long, Exercise> = emptyMap(),
+    val musclesByCode: Map<String, Muscle> = emptyMap(),
+    val activeDay: ActiveDay? = null,
     val finishSummary: WorkoutFinishSummary? = null,
     val weightUnit: WeightUnit = WeightUnit.KG,
     val restTimer: RestTimerState = RestTimerState(),
@@ -40,20 +45,24 @@ data class TodayUiState(
 @HiltViewModel
 class TodayViewModel @Inject constructor(
     private val workoutRepository: WorkoutRepository,
-    exerciseRepository: ExerciseRepository,
+    private val exerciseRepository: ExerciseRepository,
     muscleRepository: MuscleRepository,
     settingsRepository: SettingsRepository,
-    private val restTimerController: RestTimerController
+    private val restTimerController: RestTimerController,
+    private val splitRepository: SplitRepository
 ) : ViewModel() {
 
-    private val showExercisePicker = MutableStateFlow(false)
-    private val pickerSearch = MutableStateFlow("")
-    private val pickerGroupId = MutableStateFlow<Long?>(null)
+    private val selectedSplitId = MutableStateFlow<String?>(null)
     private val finishSummary = MutableStateFlow<WorkoutFinishSummary?>(null)
 
     init {
         viewModelScope.launch {
             workoutRepository.autoCloseStaleOpenSessions()
+        }
+        viewModelScope.launch {
+            val byName = exerciseRepository.observeActiveExercises().first()
+                .associate { it.name.lowercase() to it.id }
+            splitRepository.ensureDefaults { name -> byName[name.lowercase()] }
         }
     }
 
@@ -61,12 +70,12 @@ class TodayViewModel @Inject constructor(
         workoutRepository.observeOpenSession(),
         workoutRepository.observeAllSessions(),
         exerciseRepository.observeActiveExercises(),
-        muscleRepository.observeGroups(),
+        muscleRepository.observeAllMuscles(),
         settingsRepository.settings,
         restTimerController.state,
-        showExercisePicker,
-        pickerSearch,
-        pickerGroupId,
+        splitRepository.splits,
+        splitRepository.activeDay,
+        selectedSplitId,
         finishSummary
     ) { values ->
         val openSession = values[0] as WorkoutSession?
@@ -75,36 +84,23 @@ class TodayViewModel @Inject constructor(
         @Suppress("UNCHECKED_CAST")
         val exercises = values[2] as List<Exercise>
         @Suppress("UNCHECKED_CAST")
-        val groups = values[3] as List<Muscle>
+        val muscles = values[3] as List<Muscle>
         val settings = values[4] as AppSettings
         val timer = values[5] as RestTimerState
-        val pickerOpen = values[6] as Boolean
-        val search = values[7] as String
-        val groupId = values[8] as Long?
+        @Suppress("UNCHECKED_CAST")
+        val splits = values[6] as List<Split>
+        val activeDay = values[7] as ActiveDay?
+        val splitId = values[8] as String?
         val summary = values[9] as WorkoutFinishSummary?
-
-        val selectedGroup = groupId?.let { gid -> groups.firstOrNull { it.id == gid } }
-        val filteredExercises = exercises
-            .filter { ex ->
-                if (selectedGroup == null) true
-                else ex.primaryMuscle.path.startsWith(selectedGroup.path) ||
-                    ex.secondaryMuscles.any { it.path.startsWith(selectedGroup.path) }
-            }
-            .filter { ex ->
-                val q = search.trim()
-                if (q.isEmpty()) true
-                else ex.name.contains(q, ignoreCase = true) ||
-                    ex.primaryMuscle.name.contains(q, ignoreCase = true)
-            }
 
         TodayUiState(
             openSession = openSession,
-            lastCompletedSession = allSessions.firstOrNull { !it.isOpen && it.exercises.isNotEmpty() },
-            allExercises = filteredExercises,
-            muscleGroups = groups,
-            pickerSearch = search,
-            pickerGroupId = groupId,
-            showExercisePicker = pickerOpen,
+            lastCompletedSession = allSessions.firstOrNull { !it.isOpen && it.exercises.any { ex -> ex.sets.isNotEmpty() } },
+            splits = splits,
+            selectedSplit = splits.firstOrNull { it.id == splitId },
+            exercisesById = exercises.associateBy { it.id },
+            musclesByCode = muscles.associateBy { it.code },
+            activeDay = activeDay,
             finishSummary = summary,
             weightUnit = settings.weightUnit,
             restTimer = timer,
@@ -116,9 +112,26 @@ class TodayViewModel @Inject constructor(
         initialValue = TodayUiState()
     )
 
-    fun startWorkout() {
+    fun selectSplit(id: String?) {
+        selectedSplitId.value = id
+    }
+
+    fun createSplit(name: String, onCreated: (String) -> Unit) {
         viewModelScope.launch {
-            workoutRepository.startOrGetTodaySession()
+            val id = splitRepository.createSplit(name.trim().ifEmpty { "My split" })
+            onCreated(id)
+        }
+    }
+
+    /** Starts today's workout from a split day: the day's exercises are added to the session. */
+    fun startDay(split: Split, dayIndex: Int) {
+        val day = split.days.getOrNull(dayIndex) ?: return
+        viewModelScope.launch {
+            val sessionId = workoutRepository.startOrGetTodaySession()
+            splitRepository.setSessionLabel(sessionId, day.name)
+            val known = uiState.value.exercisesById
+            day.exerciseIds.filter { it in known }.forEach { workoutRepository.addExerciseToTodaySession(it) }
+            splitRepository.setActiveDay(ActiveDay(split.id, dayIndex, day.name))
         }
     }
 
@@ -126,33 +139,6 @@ class TodayViewModel @Inject constructor(
         val lastId = uiState.value.lastCompletedSession?.id ?: return
         viewModelScope.launch {
             workoutRepository.copySessionToToday(lastId)
-        }
-    }
-
-    fun openExercisePicker() {
-        pickerSearch.value = ""
-        pickerGroupId.value = null
-        showExercisePicker.value = true
-    }
-
-    fun closeExercisePicker() {
-        showExercisePicker.value = false
-    }
-
-    fun updatePickerSearch(q: String) {
-        pickerSearch.value = q
-    }
-
-    fun selectPickerGroup(groupId: Long?) {
-        pickerGroupId.value = groupId
-    }
-
-    fun addExerciseAndOpen(exerciseId: Long, onOpenExercise: (Long, Long) -> Unit) {
-        viewModelScope.launch {
-            val sessionId = workoutRepository.startOrGetTodaySession()
-            workoutRepository.addExerciseToTodaySession(exerciseId)
-            showExercisePicker.value = false
-            onOpenExercise(exerciseId, sessionId)
         }
     }
 
@@ -168,6 +154,7 @@ class TodayViewModel @Inject constructor(
             restTimerController.stop()
             val summary = workoutRepository.finishSession(sessionId)
             finishSummary.value = summary
+            splitRepository.setActiveDay(null)
         }
     }
 

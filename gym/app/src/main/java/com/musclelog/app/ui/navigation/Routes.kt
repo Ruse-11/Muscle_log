@@ -5,6 +5,10 @@ object Routes {
     const val TODAY = "today"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
+    const val SPLIT_EDITOR = "split/{splitId}"
+    fun splitEditor(splitId: String) = "split/$splitId"
+    const val SPLIT_DAY = "split/{splitId}/day/{dayIndex}"
+    fun splitDay(splitId: String, dayIndex: Int) = "split/$splitId/day/$dayIndex"
     const val MUSCLE_LIST = "muscle_list"
 
     const val MUSCLE = "muscle/{muscleId}"

@@ -76,6 +76,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setTheme(theme) }
     }
 
+    fun setShowRecentlyTrained(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setShowRecentlyTrained(enabled) }
+    }
+
     fun setKeepScreenAwake(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setKeepScreenAwake(enabled) }
     }

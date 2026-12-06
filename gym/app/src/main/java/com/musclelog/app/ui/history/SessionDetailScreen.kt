@@ -57,7 +57,11 @@ fun SessionDetailScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(state.session?.let { formatIsoDateFriendly(it.date) } ?: "Session")
+                    Text(
+                        state.session?.let { sess ->
+                            state.label?.let { "${formatIsoDateFriendly(sess.date)} · $it day" } ?: formatIsoDateFriendly(sess.date)
+                        } ?: "Session"
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -95,7 +99,6 @@ fun SessionDetailScreen(
         if (session == null) return@Scaffold
 
         val totalSets = session.exercises.sumOf { ex -> ex.sets.count { !it.isWarmup } }
-        val totalVol = session.exercises.sumOf { ex -> WorkoutCalculations.calculateVolumeKg(ex.sets) }
         val durationText = session.endedAt?.let { end ->
             WorkoutCalculations.formatDuration(end - session.startedAt)
         } ?: "Active"
@@ -113,12 +116,8 @@ fun SessionDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatBadge(label = "Duration", value = durationText, modifier = Modifier.weight(1f))
+                    StatBadge(label = "Exercises", value = session.exercises.size.toString(), modifier = Modifier.weight(1f))
                     StatBadge(label = "Sets", value = totalSets.toString(), modifier = Modifier.weight(1f))
-                    StatBadge(
-                        label = "Volume",
-                        value = state.weightUnit.formatWithUnit(totalVol),
-                        modifier = Modifier.weight(1f)
-                    )
                 }
             }
 

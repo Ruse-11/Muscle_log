@@ -246,19 +246,9 @@ fun MuscleDetailScreen(
                         items(state.exercises, key = { it.exercise.id }) { item ->
                             var menuExpanded by remember { mutableStateOf(false) }
                             val filterNode = state.activeFilterMuscle
-                            val isSecondaryMatch = remember(item.exercise, filterNode) {
-                                if (filterNode == null || filterNode.path.isEmpty()) false
-                                else !item.exercise.primaryMuscle.path.startsWith(filterNode.path)
-                            }
-                            val showTagChip = remember(item.exercise, filterNode, isSecondaryMatch) {
-                                filterNode != null && (item.exercise.primaryMuscle.id != filterNode.id || isSecondaryMatch)
-                            }
-
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(
-                                    alpha = if (isSecondaryMatch) 0.28f else 0.55f
-                                ),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .defaultMinSize(minHeight = 64.dp)
@@ -279,32 +269,6 @@ fun MuscleDetailScreen(
                                             fontWeight = FontWeight.SemiBold,
                                             modifier = Modifier.weight(1f)
                                         )
-                                        if (showTagChip) {
-                                            val tagLabel = if (isSecondaryMatch) {
-                                                "Secondary • ${item.exercise.primaryMuscle.name}"
-                                            } else {
-                                                item.exercise.primaryMuscle.name
-                                            }
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = if (isSecondaryMatch) {
-                                                    MaterialTheme.colorScheme.surface
-                                                } else {
-                                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                                }
-                                            ) {
-                                                Text(
-                                                    text = tagLabel,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = if (isSecondaryMatch) {
-                                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                                    } else {
-                                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                                    },
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                                )
-                                            }
-                                        }
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
                                     val subtitle = buildString {

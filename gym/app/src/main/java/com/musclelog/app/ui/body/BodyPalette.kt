@@ -10,6 +10,7 @@ import com.musclelog.app.domain.model.Muscle
  */
 object BodyPalette {
     val Decorative = Color(0xFF4B4547)      // context muscles: visible, but clearly "not tappable"
+    val Neutral = Color(0xFF9AA3B0)         // tappable muscles when nothing is highlighted
     val Highlight = Color(0xFFFBBF24)       // tapped muscle
     val RecentlyTrained = Color(0xFF4ADE80) // trained within 48h
 

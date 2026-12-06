@@ -2,6 +2,7 @@ package com.musclelog.app.ui.body
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.musclelog.app.data.prefs.SettingsRepository
 import com.musclelog.app.data.repository.MuscleRepository
 import com.musclelog.app.data.repository.WorkoutRepository
 import com.musclelog.app.domain.model.Muscle
@@ -35,6 +36,7 @@ data class BodyUiState(
 class BodyViewModel @Inject constructor(
     muscleRepository: MuscleRepository,
     workoutRepository: WorkoutRepository,
+    settingsRepository: SettingsRepository,
     private val meshMapLoader: MeshMapLoader
 ) : ViewModel() {
 
@@ -55,7 +57,8 @@ class BodyViewModel @Inject constructor(
         selectedSide,
         highlightedMuscleCode,
         force2DFallback,
-        modelLoadError
+        modelLoadError,
+        settingsRepository.settings
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val muscles = values[0] as List<Muscle>
@@ -66,12 +69,13 @@ class BodyViewModel @Inject constructor(
         val highlighted = values[4] as String?
         val fallback2D = values[5] as Boolean
         val loadErr = values[6] as String?
+        val showRecent = (values[7] as com.musclelog.app.domain.model.AppSettings).showRecentlyTrained
 
         val byCode = muscles.associateBy { it.code }
         val statusByCode = muscles.mapNotNull { m ->
             statuses[m.id]?.let { m.code to it }
         }.toMap()
-        val recentCodes = statusByCode.values
+        val recentCodes = if (!showRecent) emptySet() else statusByCode.values
             .filter { it.trainedWithin48h }
             .map { it.muscle.code }
             .toSet()

@@ -1,5 +1,7 @@
 package com.musclelog.app.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessibilityNew
@@ -31,6 +33,8 @@ import com.musclelog.app.ui.history.SessionDetailScreen
 import com.musclelog.app.ui.muscle.MuscleDetailScreen
 import com.musclelog.app.ui.muscle.MuscleListScreen
 import com.musclelog.app.ui.settings.SettingsScreen
+import com.musclelog.app.ui.split.DayEditorScreen
+import com.musclelog.app.ui.split.SplitEditorScreen
 import com.musclelog.app.ui.today.TodayScreen
 
 private data class BottomTab(
@@ -83,6 +87,11 @@ fun MuscleLogNavHost() {
         NavHost(
             navController = navController,
             startDestination = Routes.BODY,
+            // No cross-fade: the 3D body is a SurfaceView that would otherwise linger on top mid-transition.
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None },
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Routes.BODY) {
@@ -143,8 +152,8 @@ fun MuscleLogNavHost() {
                     onOpenExercise = { exerciseId, sessionId ->
                         navController.navigate(Routes.exercise(exerciseId, sessionId = sessionId, tab = 0))
                     },
-                    onCreateExercise = {
-                        navController.navigate(Routes.exerciseEditor())
+                    onEditSplit = { splitId ->
+                        navController.navigate(Routes.splitEditor(splitId))
                     }
                 )
             }
@@ -218,6 +227,31 @@ fun MuscleLogNavHost() {
 
             composable(Routes.SETTINGS) {
                 SettingsScreen()
+            }
+
+            composable(
+                route = Routes.SPLIT_EDITOR,
+                arguments = listOf(navArgument("splitId") { type = NavType.StringType })
+            ) {
+                SplitEditorScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenDay = { splitId, index -> navController.navigate(Routes.splitDay(splitId, index)) }
+                )
+            }
+
+            composable(
+                route = Routes.SPLIT_DAY,
+                arguments = listOf(
+                    navArgument("splitId") { type = NavType.StringType },
+                    navArgument("dayIndex") { type = NavType.IntType }
+                )
+            ) {
+                DayEditorScreen(
+                    onBack = { navController.popBackStack() },
+                    onNewExercise = { muscleId ->
+                        navController.navigate(Routes.exerciseEditor(primaryMuscleId = muscleId))
+                    }
+                )
             }
         }
     }

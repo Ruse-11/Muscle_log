@@ -159,7 +159,7 @@ fun Body3DViewport(
                 code == null -> BodyPalette.Decorative
                 code == highlightedCode -> BodyPalette.Highlight
                 code in recentlyTrainedCodes -> BodyPalette.RecentlyTrained
-                else -> BodyPalette.muscleColor(groupByCode[code], code)
+                else -> BodyPalette.Neutral
             }
             val material = materialFor(color)
             if (r.materialInstance != material) r.materialInstance = material

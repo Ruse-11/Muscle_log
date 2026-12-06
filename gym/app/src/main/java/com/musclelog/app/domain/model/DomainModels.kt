@@ -52,7 +52,9 @@ data class AppSettings(
     val weightUnit: WeightUnit = WeightUnit.KG,
     val restTimerSeconds: Int = 90,
     val theme: AppThemeMode = AppThemeMode.DARK,
-    val keepScreenAwake: Boolean = true
+    val keepScreenAwake: Boolean = true,
+    /** Tint muscles trained in the last 48h green on the Body screen. */
+    val showRecentlyTrained: Boolean = false
 )
 
 data class Muscle(

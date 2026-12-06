@@ -189,6 +189,33 @@ fun SettingsScreen(
                 }
             }
 
+            // Body highlighting
+            item {
+                SettingsCard(title = "Body view") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Show muscles trained in last 48 hours",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = "Highlights recently trained muscles in green on the body. Off: nothing is highlighted.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = state.settings.showRecentlyTrained,
+                            onCheckedChange = viewModel::setShowRecentlyTrained
+                        )
+                    }
+                }
+            }
+
             // Local Backup & Export
             item {
                 SettingsCard(title = "Backup & Export") {

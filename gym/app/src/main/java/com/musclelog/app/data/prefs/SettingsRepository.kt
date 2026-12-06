@@ -28,6 +28,7 @@ class SettingsRepository @Inject constructor(
         val REST_TIMER_SECONDS = intPreferencesKey("rest_timer_seconds")
         val THEME = stringPreferencesKey("theme")
         val KEEP_SCREEN_AWAKE = booleanPreferencesKey("keep_screen_awake")
+        val SHOW_RECENTLY_TRAINED = booleanPreferencesKey("show_recently_trained")
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -46,7 +47,8 @@ class SettingsRepository @Inject constructor(
             weightUnit = unit,
             restTimerSeconds = restSeconds,
             theme = theme,
-            keepScreenAwake = keepAwake
+            keepScreenAwake = keepAwake,
+            showRecentlyTrained = prefs[Keys.SHOW_RECENTLY_TRAINED] ?: false
         )
     }
 
@@ -60,6 +62,10 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setTheme(theme: AppThemeMode) {
         context.settingsDataStore.edit { it[Keys.THEME] = theme.name }
+    }
+
+    suspend fun setShowRecentlyTrained(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.SHOW_RECENTLY_TRAINED] = enabled }
     }
 
     suspend fun setKeepScreenAwake(enabled: Boolean) {

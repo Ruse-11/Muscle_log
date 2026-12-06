@@ -217,6 +217,10 @@ private fun LogTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize()
     ) {
+        state.exercise?.let { ex ->
+            item { com.musclelog.app.ui.components.ExerciseMedia(ex.name) }
+        }
+
         // Rest timer bar
         item {
             RestTimerBanner(
@@ -271,30 +275,26 @@ private fun LogTab(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        NumericStepperField(
-                            label = "Reps",
-                            valueText = state.repsInput,
-                            onValueTextChange = viewModel::updateRepsInput,
-                            onDecrement = { viewModel.stepReps(-1) },
-                            onIncrement = { viewModel.stepReps(1) },
-                            isDecimal = false,
-                            modifier = Modifier.weight(1f)
-                        )
-                        NumericStepperField(
-                            label = "Weight",
-                            suffix = state.weightUnit.label,
-                            valueText = state.weightInput,
-                            onValueTextChange = viewModel::updateWeightInput,
-                            onDecrement = { viewModel.stepWeight(-1) },
-                            onIncrement = { viewModel.stepWeight(1) },
-                            isDecimal = true,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    // Stacked (not side by side): two stepper rows in one line left the number box too narrow.
+                    NumericStepperField(
+                        label = "Reps",
+                        valueText = state.repsInput,
+                        onValueTextChange = viewModel::updateRepsInput,
+                        onDecrement = { viewModel.stepReps(-1) },
+                        onIncrement = { viewModel.stepReps(1) },
+                        isDecimal = false,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    NumericStepperField(
+                        label = "Weight",
+                        suffix = state.weightUnit.label,
+                        valueText = state.weightInput,
+                        onValueTextChange = viewModel::updateWeightInput,
+                        onDecrement = { viewModel.stepWeight(-1) },
+                        onIncrement = { viewModel.stepWeight(1) },
+                        isDecimal = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

@@ -3,6 +3,7 @@ package com.musclelog.app.ui.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.musclelog.app.data.prefs.SettingsRepository
+import com.musclelog.app.data.prefs.SplitRepository
 import com.musclelog.app.data.repository.ExerciseRepository
 import com.musclelog.app.data.repository.MuscleRepository
 import com.musclelog.app.data.repository.WorkoutRepository
@@ -30,7 +31,9 @@ enum class HistorySegment(val label: String) {
 
 data class HistoryUiState(
     val selectedSegment: HistorySegment = HistorySegment.BY_DATE,
+    /** Only workouts where at least one set was logged. */
     val sessions: List<WorkoutSession> = emptyList(),
+    val labels: Map<Long, String> = emptyMap(),
     val muscleStatuses: List<MuscleStatus> = emptyList(),
     val exercises: List<ExerciseListItem> = emptyList(),
     val exerciseSearch: String = "",
@@ -43,7 +46,8 @@ class HistoryViewModel @Inject constructor(
     workoutRepository: WorkoutRepository,
     muscleRepository: MuscleRepository,
     exerciseRepository: ExerciseRepository,
-    settingsRepository: SettingsRepository
+    settingsRepository: SettingsRepository,
+    splitRepository: SplitRepository
 ) : ViewModel() {
 
     private val selectedSegment = MutableStateFlow(HistorySegment.BY_DATE)
@@ -56,11 +60,12 @@ class HistoryViewModel @Inject constructor(
         muscleRepository.observeMuscleStatuses(),
         exerciseRepository.observeActiveExercises(),
         exerciseSearch,
-        settingsRepository.settings
+        settingsRepository.settings,
+        splitRepository.sessionLabels
     ) { values ->
         val segment = values[0] as HistorySegment
         @Suppress("UNCHECKED_CAST")
-        val sessions = values[1] as List<WorkoutSession>
+        val allSessions = values[1] as List<WorkoutSession>
         @Suppress("UNCHECKED_CAST")
         val muscles = values[2] as List<Muscle>
         @Suppress("UNCHECKED_CAST")
@@ -69,6 +74,12 @@ class HistoryViewModel @Inject constructor(
         val exercises = values[4] as List<Exercise>
         val search = values[5] as String
         val settings = values[6] as AppSettings
+        @Suppress("UNCHECKED_CAST")
+        val labels = values[7] as Map<Long, String>
+        // Only exercises with logged sets count as "done"; a workout with none is not history.
+        val sessions = allSessions
+            .map { s -> s.copy(exercises = s.exercises.filter { it.sets.isNotEmpty() }) }
+            .filter { it.exercises.isNotEmpty() }
 
         val byParent = muscles.groupBy { it.parentId }
         val orderedStatuses = mutableListOf<MuscleStatus>()
@@ -108,6 +119,7 @@ class HistoryViewModel @Inject constructor(
         HistoryUiState(
             selectedSegment = segment,
             sessions = sessions,
+            labels = labels,
             muscleStatuses = nodeStatuses,
             exercises = exerciseItems,
             exerciseSearch = search,

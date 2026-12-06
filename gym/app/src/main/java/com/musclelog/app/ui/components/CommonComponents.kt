@@ -96,8 +96,9 @@ fun NumericStepperField(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilledTonalIconButton(
                 onClick = onDecrement,

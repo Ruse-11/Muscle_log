@@ -94,14 +94,8 @@ fun HistoryScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.sessions, key = { it.id }) { session ->
-                                val muscles = session.exercises
-                                    .map { it.exercise.primaryMuscle.name }
-                                    .distinct()
-                                    .joinToString(", ")
                                 val workingSets = session.exercises.sumOf { ex -> ex.sets.count { !it.isWarmup } }
-                                val volume = session.exercises.sumOf { ex ->
-                                    WorkoutCalculations.calculateVolumeKg(ex.sets)
-                                }
+                                val label = state.labels[session.id]
 
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
@@ -110,36 +104,53 @@ fun HistoryScreen(
                                         .fillMaxWidth()
                                         .clickable { onOpenSession(session.id) }
                                 ) {
-                                    Column(modifier = Modifier.padding(14.dp)) {
+                                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = formatIsoDateFriendly(session.date),
+                                                text = if (label != null) "${formatIsoDateFriendly(session.date)} · $label day"
+                                                else formatIsoDateFriendly(session.date),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             if (session.isOpen) {
                                                 Text(
-                                                    text = "Active",
+                                                    text = "In progress",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.primary
                                                 )
                                             }
                                         }
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                        session.exercises.take(4).forEach { se ->
+                                            val best = WorkoutCalculations.bestWorkingSet(se.sets)
+                                            Row(modifier = Modifier.fillMaxWidth()) {
+                                                Text(
+                                                    text = se.exercise.name,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Text(
+                                                    text = best?.let { "${se.sets.count { s -> !s.isWarmup }} × ${it.reps} @ ${state.weightUnit.formatWithUnit(it.weightKg)}" }
+                                                        ?: "${se.sets.size} sets",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        if (session.exercises.size > 4) {
+                                            Text(
+                                                text = "+${session.exercises.size - 4} more",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         Text(
-                                            text = muscles.ifEmpty { "No exercises logged" },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = "${session.exercises.size} exercises • $workingSets sets • ${state.weightUnit.formatWithUnit(volume)}",
+                                            text = "${session.exercises.size} exercises • $workingSets sets",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }

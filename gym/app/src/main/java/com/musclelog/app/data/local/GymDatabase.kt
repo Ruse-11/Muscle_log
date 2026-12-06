@@ -43,6 +43,7 @@ abstract class GymDatabase : RoomDatabase() {
                 super.onOpen(db)
                 db.execSQL("PRAGMA foreign_keys = ON;")
                 DatabaseSeeder.seedIfEmpty(db)
+                DatabaseSeeder.topUpExercises(db)
             }
         }
     }

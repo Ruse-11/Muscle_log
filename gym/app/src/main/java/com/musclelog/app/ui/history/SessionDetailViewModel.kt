@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.musclelog.app.data.prefs.SettingsRepository
+import com.musclelog.app.data.prefs.SplitRepository
 import com.musclelog.app.data.repository.WorkoutRepository
 import com.musclelog.app.domain.model.WeightUnit
 import com.musclelog.app.domain.model.WorkoutSession
@@ -17,6 +18,7 @@ import javax.inject.Inject
 
 data class SessionDetailUiState(
     val session: WorkoutSession? = null,
+    val label: String? = null,
     val weightUnit: WeightUnit = WeightUnit.KG,
     val isLoading: Boolean = true
 )
@@ -25,17 +27,20 @@ data class SessionDetailUiState(
 class SessionDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val workoutRepository: WorkoutRepository,
-    settingsRepository: SettingsRepository
+    settingsRepository: SettingsRepository,
+    splitRepository: SplitRepository
 ) : ViewModel() {
 
     private val sessionId: Long = savedStateHandle.get<Long>("sessionId") ?: -1L
 
     val uiState: StateFlow<SessionDetailUiState> = combine(
         workoutRepository.observeSessionById(sessionId),
-        settingsRepository.settings
-    ) { session, settings ->
+        settingsRepository.settings,
+        splitRepository.sessionLabels
+    ) { session, settings, labels ->
         SessionDetailUiState(
-            session = session,
+            session = session?.let { s -> s.copy(exercises = s.exercises.filter { it.sets.isNotEmpty() }) },
+            label = labels[sessionId],
             weightUnit = settings.weightUnit,
             isLoading = false
         )

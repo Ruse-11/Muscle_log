@@ -70,13 +70,13 @@ interface MuscleDao {
              INNER JOIN workout_session ws ON ws.id = se.sessionId
              INNER JOIN exercise e ON e.id = se.exerciseId
              INNER JOIN muscle pm ON pm.id = e.primaryMuscleId
-             WHERE pm.path LIKE m.path || '%') AS sessionCount,
+             WHERE pm.path LIKE m.path || '%' AND EXISTS (SELECT 1 FROM set_entry s2 WHERE s2.sessionExerciseId = se.id)) AS sessionCount,
             (SELECT MAX(ws.date)
              FROM session_exercise se
              INNER JOIN workout_session ws ON ws.id = se.sessionId
              INNER JOIN exercise e ON e.id = se.exerciseId
              INNER JOIN muscle pm ON pm.id = e.primaryMuscleId
-             WHERE pm.path LIKE m.path || '%') AS lastTrainedDate,
+             WHERE pm.path LIKE m.path || '%' AND EXISTS (SELECT 1 FROM set_entry s2 WHERE s2.sessionExerciseId = se.id)) AS lastTrainedDate,
             (SELECT COALESCE(SUM(CASE WHEN st.isWarmup = 0 THEN 1 ELSE 0 END), 0)
              FROM set_entry st
              INNER JOIN session_exercise se ON se.id = st.sessionExerciseId
@@ -116,12 +116,13 @@ interface MuscleDao {
         INNER JOIN exercise e ON e.id = se.exerciseId
         INNER JOIN muscle pm ON pm.id = e.primaryMuscleId
         LEFT JOIN set_entry st ON st.sessionExerciseId = se.id
-        WHERE pm.path LIKE :nodePath || '%'
+        WHERE st.id IS NOT NULL
+          AND (pm.path LIKE :nodePath || '%'
            OR EXISTS (
                SELECT 1 FROM exercise_secondary_muscle esm
                INNER JOIN muscle sm ON sm.id = esm.muscleId
                WHERE esm.exerciseId = e.id AND sm.path LIKE :nodePath || '%'
-           )
+           ))
         GROUP BY ws.id
         ORDER BY ws.date DESC, ws.startedAt DESC
         """
