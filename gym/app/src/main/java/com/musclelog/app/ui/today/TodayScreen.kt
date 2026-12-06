@@ -1,5 +1,16 @@
 package com.musclelog.app.ui.today
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.CheckCircle
+import com.musclelog.app.ui.components.AppCard
+import com.musclelog.app.ui.components.BigStat
+import com.musclelog.app.ui.components.IconTile
+import com.musclelog.app.ui.components.ProgressTrack
+import com.musclelog.app.ui.components.TintChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -184,9 +195,11 @@ fun TodayScreen(
             title = { Text("Workout Complete!") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Duration: ${WorkoutCalculations.formatDuration(summary.durationMillis)}")
-                    Text("Exercises: ${summary.exerciseCount}")
-                    Text("Working sets: ${summary.workingSetCount}")
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        BigStat(WorkoutCalculations.formatDuration(summary.durationMillis), "Time", Modifier.weight(1f))
+                        BigStat(summary.exerciseCount.toString(), "Exercises", Modifier.weight(1f))
+                        BigStat(summary.workingSetCount.toString(), "Sets", Modifier.weight(1f))
+                    }
                     if (summary.prsAchieved.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -218,65 +231,71 @@ private fun SplitList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("Choose your split", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(
-                "Pick the plan you're following, then the day you're training.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(modifier = Modifier.padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Choose your split", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    "Pick the plan you're following, then the day you're training.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         items(state.splits, key = { it.id }) { split ->
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onSelect(split) }
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AppCard(onClick = { onSelect(split) }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    IconTile(color = MaterialTheme.colorScheme.primary) {
+                        Icon(Icons.Default.FitnessCenter, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(split.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                split.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
                             if (split.isPreset) {
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
+                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                                     Text(
                                         "Default",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
                                 }
                             }
                         }
                         Text(
                             text = if (split.days.isEmpty()) "No days yet"
-                            else split.days.joinToString("  ·  ") { it.name },
-                            style = MaterialTheme.typography.bodyMedium,
+                            else "${split.days.size} ${if (split.days.size == 1) "day" else "days"}  ·  " +
+                                split.days.joinToString(" · ") { it.name },
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
         item {
             OutlinedButton(
                 onClick = onCreate,
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = 52.dp)
+                    .defaultMinSize(minHeight = 56.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))
@@ -288,7 +307,7 @@ private fun SplitList(
                 TextButton(onClick = onRepeatLast, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.size(8.dp))
-                    Text("Repeat last workout (${formatIsoDateFriendly(prev.date)})")
+                    Text("Repeat last workout · ${formatIsoDateFriendly(prev.date)}")
                 }
             }
         }
@@ -306,11 +325,16 @@ private fun DayList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("Which day are you training?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                "Which day are you training?",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
         }
         if (split.days.isEmpty()) {
             item {
@@ -324,58 +348,72 @@ private fun DayList(
             }
         }
         itemsIndexed(split.days) { index, day ->
-            DayCard(day, state.musclesByCode, onStart = { onStart(index) }, onEdit = onEditSplit)
+            DayCard(index, day, state.musclesByCode, onStart = { onStart(index) }, onEdit = onEditSplit)
         }
     }
 }
 
 @Composable
 private fun DayCard(
+    index: Int,
     day: SplitDay,
     musclesByCode: Map<String, Muscle>,
     onStart: () -> Unit,
     onEdit: () -> Unit
 ) {
     val ready = day.exerciseIds.isNotEmpty()
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { if (ready) onStart() else onEdit() }
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(day.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                day.muscleCodes.forEach { code ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(BodyPalette.groupColor(code))
-                        )
-                        Text(
-                            musclesByCode[code]?.name ?: code,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+    AppCard(onClick = { if (ready) onStart() else onEdit() }) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            IconTile(color = MaterialTheme.colorScheme.primary) {
+                Text(
+                    "${index + 1}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(day.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
                     text = if (ready) "${day.exerciseIds.size} exercises" else "No exercises yet",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (ready) {
-                    Button(onClick = onStart) { Text("Start") }
-                } else {
-                    OutlinedButton(onClick = onEdit) { Text("Add exercises") }
+            }
+        }
+        if (day.muscleCodes.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .padding(top = 14.dp)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                day.muscleCodes.forEach { code ->
+                    TintChip(musclesByCode[code]?.name ?: code, BodyPalette.groupColor(code))
                 }
             }
+        }
+        Spacer(modifier = Modifier.height(14.dp))
+        if (ready) {
+            Button(
+                onClick = onStart,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+            ) {
+                Icon(Icons.Default.PlayArrow, contentDescription = null)
+                Spacer(modifier = Modifier.size(6.dp))
+                Text("Start workout")
+            }
+        } else {
+            OutlinedButton(
+                onClick = onEdit,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+            ) { Text("Add exercises") }
         }
     }
 }
@@ -400,6 +438,7 @@ private fun SessionContent(
 
     fun groupOf(se: com.musclelog.app.domain.model.SessionExercise): String =
         BodyPalette.groupCodeOf(se.exercise.primaryMuscle.code, musclesByCode) ?: se.exercise.primaryMuscle.code
+    fun isDone(se: com.musclelog.app.domain.model.SessionExercise) = se.sets.any { !it.isWarmup }
 
     val dayGroups = state.splits.firstOrNull { it.id == state.activeDay?.splitId }
         ?.days?.getOrNull(state.activeDay?.dayIndex ?: -1)?.muscleCodes.orEmpty()
@@ -409,63 +448,93 @@ private fun SessionContent(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (openGroup == null) {
-            item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatBadge("Exercises", session.exercises.size.toString(), Modifier.weight(1f))
-                    StatBadge("Working sets", totalSets.toString(), Modifier.weight(1f))
-                    StatBadge("Total reps", totalReps.toString(), Modifier.weight(1f))
-                }
-            }
-        }
-
         if (state.restTimer.isRunning) {
             item {
                 val m = state.restTimer.remainingSeconds / 60
                 val s = state.restTimer.remainingSeconds % 60
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = String.format("Rest timer running: %d:%02d", m, s),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Default.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(
+                            text = "Rest",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = String.format("%d:%02d", m, s),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                 }
             }
         }
 
         if (openGroup == null) {
+            // Progress header: how far through the day's exercises you are, plus sets and reps so far.
             item {
-                Text("Choose a muscle", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                val doneCount = session.exercises.count(::isDone)
+                val total = session.exercises.size
+                AppCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Progress",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "$doneCount of $total exercises",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    ProgressTrack(fraction = if (total == 0) 0f else doneCount.toFloat() / total)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        BigStat(doneCount.toString(), "Done", Modifier.weight(1f))
+                        BigStat(totalSets.toString(), "Sets", Modifier.weight(1f))
+                        BigStat(totalReps.toString(), "Reps", Modifier.weight(1f))
+                    }
+                }
+            }
+            item {
+                Text(
+                    "Muscles",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
             items(groupCodes, key = { it }) { code ->
                 val inGroup = session.exercises.filter { groupOf(it) == code }
-                val sets = inGroup.sumOf { ex -> ex.sets.count { !it.isWarmup } }
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenGroup(code) }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .clip(CircleShape)
-                                .background(BodyPalette.groupColor(code))
-                        )
-                        Spacer(modifier = Modifier.size(12.dp))
+                val done = inGroup.count(::isDone)
+                val color = BodyPalette.groupColor(code)
+                AppCard(onClick = { onOpenGroup(code) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        IconTile(color = color) {
+                            Box(
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .clip(CircleShape)
+                                    .background(color)
+                            )
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 musclesByCode[code]?.name ?: code,
@@ -473,48 +542,79 @@ private fun SessionContent(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "${inGroup.size} exercises" + if (sets > 0) " · $sets sets done" else "",
+                                text = "$done of ${inGroup.size} done",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        if (done == inGroup.size && inGroup.isNotEmpty()) {
+                            Icon(Icons.Default.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
+                        }
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    ProgressTrack(
+                        fraction = if (inGroup.isEmpty()) 0f else done.toFloat() / inGroup.size,
+                        color = color
+                    )
                 }
             }
         } else {
-            items(session.exercises.filter { groupOf(it) == openGroup }, key = { it.id }) { se ->
+            val inGroup = session.exercises.filter { groupOf(it) == openGroup }
+            itemsIndexed(inGroup, key = { _, se -> se.id }) { position, se ->
                 val workingSets = se.sets.count { !it.isWarmup }
                 val best = WorkoutCalculations.bestWorkingSet(se.sets)
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 64.dp)
-                        .clickable { onOpenExercise(se.exercise.id, sessionId) }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                val done = workingSets > 0
+                AppCard(onClick = { onOpenExercise(se.exercise.id, sessionId) }, contentPadding = PaddingValues(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (done) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (done) {
+                                Icon(
+                                    Icons.Default.Check,
+                                    contentDescription = "Done",
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            } else {
+                                Text(
+                                    "${position + 1}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = se.exercise.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = if (workingSets == 0) "No sets yet"
+                                text = if (!done) "No sets yet"
                                 else "$workingSets ${if (workingSets == 1) "set" else "sets"}" +
                                     (best?.let { " • best ${it.reps} × ${state.weightUnit.formatWithUnit(it.weightKg)}" } ?: ""),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

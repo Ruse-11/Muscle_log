@@ -91,19 +91,19 @@ fun NumericStepperField(
     Column(modifier = modifier) {
         Text(
             text = if (suffix != null) "$label ($suffix)" else label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             FilledTonalIconButton(
                 onClick = onDecrement,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(56.dp)
                     .semantics { contentDescription = "Decrease $label" }
             ) {
                 Icon(Icons.Default.Remove, contentDescription = null)
@@ -112,10 +112,11 @@ fun NumericStepperField(
                 value = valueText,
                 onValueChange = onValueTextChange,
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (isDecimal) KeyboardType.Decimal else KeyboardType.Number
                 ),
-                textStyle = MaterialTheme.typography.titleMedium.copy(
+                textStyle = MaterialTheme.typography.headlineSmall.copy(
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Bold
                 ),
@@ -124,7 +125,7 @@ fun NumericStepperField(
             FilledTonalIconButton(
                 onClick = onIncrement,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(56.dp)
                     .semantics { contentDescription = "Increase $label" }
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)

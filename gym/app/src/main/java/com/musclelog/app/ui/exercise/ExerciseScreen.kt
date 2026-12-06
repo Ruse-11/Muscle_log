@@ -70,6 +70,9 @@ import com.musclelog.app.domain.model.ProgressRange
 import com.musclelog.app.domain.model.SetEntry
 import com.musclelog.app.domain.model.WeightUnit
 import com.musclelog.app.domain.util.WorkoutCalculations
+import androidx.compose.foundation.shape.CircleShape
+import com.musclelog.app.ui.components.AppCard
+import com.musclelog.app.ui.components.IconTile
 import com.musclelog.app.ui.components.EmptyStateCard
 import com.musclelog.app.ui.components.NumericStepperField
 import com.musclelog.app.ui.components.StatBadge
@@ -266,14 +269,9 @@ private fun LogTab(
 
         // Fast 1-tap logging card (pre-filled from previous set)
         item {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            AppCard(contentPadding = PaddingValues(18.dp)) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     // Stacked (not side by side): two stepper rows in one line left the number box too narrow.
                     NumericStepperField(
@@ -296,24 +294,21 @@ private fun LogTab(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    FilterChip(
+                        selected = state.isWarmupInput,
+                        onClick = viewModel::toggleWarmup,
+                        label = { Text("Warm-up set") }
+                    )
+                    Button(
+                        onClick = { viewModel.addSet(onSetAdded) },
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 56.dp)
                     ) {
-                        FilterChip(
-                            selected = state.isWarmupInput,
-                            onClick = viewModel::toggleWarmup,
-                            label = { Text("Warm-up set") }
-                        )
-                        Button(
-                            onClick = { viewModel.addSet(onSetAdded) },
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text("Add set")
-                        }
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text("Add set", style = MaterialTheme.typography.titleMedium)
                     }
 
                     state.errorMessage?.let { err ->
@@ -328,11 +323,25 @@ private fun LogTab(
         }
 
         item {
-            Text(
-                text = "Today's sets (${todaySets.size})",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                Text(
+                    text = "Today's sets",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Text(
+                        text = todaySets.size.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
 
         if (todaySets.isEmpty()) {
@@ -372,42 +381,38 @@ private fun LogTab(
                         }
                     }
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(
-                            alpha = if (set.isWarmup) 0.3f else 0.65f
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 52.dp)
-                            .clickable { viewModel.openEditSet(set) }
+                    AppCard(
+                        onClick = { viewModel.openEditSet(set) },
+                        contentPadding = PaddingValues(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
+                            val accent = if (set.isWarmup) MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.primary
+                            IconTile(color = accent, size = 36) {
                                 Text(
-                                    text = if (set.isWarmup) "W" else "#${set.setNumber}",
+                                    text = if (set.isWarmup) "W" else "${set.setNumber}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (set.isWarmup) {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    } else {
-                                        MaterialTheme.colorScheme.primary
-                                    }
+                                    color = accent
                                 )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "${set.reps} reps × ${state.weightUnit.formatWithUnit(set.weightKg)}",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
                                 )
+                                if (set.isWarmup) {
+                                    Text(
+                                        text = "Warm-up",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             IconButton(
                                 onClick = { onDeleteSet(set.id) },
